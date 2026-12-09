@@ -12,7 +12,7 @@
   <img alt="Written in Swift 6.2" src="https://img.shields.io/badge/Swift-6.2-F05138?logo=swift&logoColor=white">
   <img alt="Text recognition runs on your Mac" src="https://img.shields.io/badge/OCR-on--device-2ea44f">
   <img alt="PolyForm Noncommercial license" src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-8250df">
-  <img alt="Version 2.1" src="https://img.shields.io/badge/version-2.1-0969da">
+  <img alt="Version 2.2" src="https://img.shields.io/badge/version-2.2-0969da">
 </p>
 
 <p align="center">
@@ -49,16 +49,39 @@
 - 💸 **Free for personal and noncommercial use**, with its source open to read, under the
   [PolyForm Noncommercial License](#license).
 
-## What's new in 2.1
+## What's new in 3.1
 
 For every feature explained end to end, with pictures, read the [full guide](README.md).
+
+- **10 times more history.** The clipboard history now keeps up to **10,000 copies**, and the last **1,000** to
+  start with (it was 1,000 and 500). The note under **Keep the last** says so: _Up to 10,000 copies. 1,000 to start
+  with._
+- **Much quicker search.** Searching the history is about 20 times faster, so typing stays smooth even with
+  10,000 copies: about 15 ms per key press, and under 2 ms with 1,000.
+- **Delete SnapText completely.** A red **Delete…** button in Settings → General opens a page that lists
+  everything SnapText keeps on your Mac: your copies, settings, caches, permissions, the login item and the app.
+  **Delete Completely**, once confirmed, removes all of it and quits. See [Uninstall](#uninstall).
+- **Moving SnapText to the Trash quits it** at once, so its shortcuts and clipboard history stop straight away
+  instead of running on unseen.
+- **Restart SnapText** on the Home tab (under **Troubleshooting**) and in the menu bar icon's menu. It asks first,
+  then quits and reopens SnapText, for when a shortcut or the history stops responding. Copies and settings stay.
+- **Opens at login to start with.** **Open SnapText at login** is turned on the first time SnapText opens, so the
+  shortcuts and the history work after every restart. Turn it off in the settings if you prefer; your choice stays.
+- **The menu bar icon is now optional,** and off to start with. Turn on **Show icon in menu bar** in Settings →
+  General. If macOS hides it, the note under the setting and its **Open Menu Bar Settings** button show where to
+  allow it.
+- **Quitting** is <kbd>⌘</kbd> + <kbd>Q</kbd> in the SnapText window. The menu no longer has a Quit item.
+- **For developers:** `./build.sh install` now removes the build copy afterwards, so Spotlight and Launchpad show
+  only one SnapText.
+
+## What's new in 2.1
 
 - **Clipboard history.** SnapText remembers the text you copy in any app, not only the text it reads off the
   screen. Press <kbd>⌥ Option</kbd> + <kbd>V</kbd> to see it, with the date and time of each copy.
   - **Search** as you type, and move through the list with <kbd>↑</kbd> and <kbd>↓</kbd>.
   - **Paste straight in.** Pick a copy, and it is pasted into the app you were in, where your cursor was.
   - **Copy button** on every row, which turns into a tick once the copy is on the clipboard.
-  - **Keep what you want:** the last 1,000 copies to start with, up to 10,000, or the copies from the last 30 days,
+  - **Keep what you want:** the last 500 copies to start with, up to 1,000, or the copies from the last 30 days,
     up to 100 days. It is saved on your Mac, so it survives a restart.
   - **Move the window** anywhere on screen by dragging an empty part of it. It opens there next time.
   - **Glass background.** A **Popup opacity** slider, from 30% to 100%, lets what is behind show through, blurred.
@@ -70,12 +93,6 @@ For every feature explained end to end, with pictures, read the [full guide](REA
 - **New settings,** in three groups: Clipboard History, Capture Text (OCR) and General. The same settings are also
   behind the gear button in the history window.
 - **Both shortcuts can be changed** right in the settings: click one and press the new combination.
-- **Delete SnapText completely** from the settings. A page lists everything that goes, and one click, confirmed,
-  removes the app, the clipboard history, the settings, the caches and the permissions.
-- **Moving SnapText to the Trash quits it** straight away. Its shortcuts and clipboard history stop with it.
-- **Restart SnapText** on the Home tab and in the menu, for when something stops responding.
-- **Up to 10,000 copies,** with 1,000 to start with, and a quicker search.
-- **Opens at login to start with,** and the **menu bar icon is optional** (off to start with).
 
 ## Install
 

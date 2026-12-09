@@ -3,7 +3,7 @@
 </h1>
 
 <p align="center">
-  <b>The complete guide to SnapText 2.1</b>
+  <b>The complete guide to SnapText 2.2</b>
 </p>
 
 <p align="center">
@@ -17,7 +17,7 @@
   <img alt="Written in Swift 6.2" src="https://img.shields.io/badge/Swift-6.2-F05138?logo=swift&logoColor=white">
   <img alt="Text recognition runs on your Mac" src="https://img.shields.io/badge/OCR-on--device-2ea44f">
   <img alt="PolyForm Noncommercial license" src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-8250df">
-  <img alt="Version 2.1" src="https://img.shields.io/badge/version-2.1-0969da">
+  <img alt="Version 2.2" src="https://img.shields.io/badge/version-2.2-0969da">
 </p>
 
 <p align="center">
@@ -33,7 +33,24 @@
 > This guide explains how to use SnapText. To install it, build it, or read how it works inside, see the
 > main [README](README2.md).
 
-## 🆕 New in 2.1: Clipboard History
+## 🆕 New in 3.1
+
+- **Up to 10,000 copies** in the clipboard history, and the last **1,000** to start with. The note under
+  **Keep the last** shows the most and the default. [How much is kept →](#how-much-is-kept)
+- **About 20 times faster search,** so typing in the history stays smooth even with 10,000 copies.
+  [Does a bigger history make SnapText slower? →](#9-questions)
+- **Delete SnapText completely** from Settings → General. A page lists everything that goes, and
+  **Delete Completely**, once confirmed, removes your copies, settings, caches, permissions and the app.
+  [Every setting →](#6-every-setting)
+- **Moving SnapText to the Trash quits it** at once, so nothing of it keeps running.
+- **Restart SnapText,** on the Home tab and in the menu, for when something stops responding.
+  [The SnapText window →](#the-snaptext-window)
+- **Opens at login to start with,** so the shortcuts and the history work after every restart.
+- **The menu bar icon is optional,** and off to start with. Turn on **Show icon in menu bar** to have it.
+  [The menu bar icon →](#the-menu-bar-icon)
+- **Quit** with <kbd>⌘ Command</kbd> + <kbd>Q</kbd> in the SnapText window.
+
+## New in 2.1: Clipboard History
 
 SnapText now remembers the text you copy in any app, not only what it reads off the screen. Press
 <kbd>⌥ Option</kbd> + <kbd>V</kbd> to see your recent copies, search them, and click one to paste it where you
