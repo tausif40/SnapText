@@ -10,6 +10,8 @@ final class HistoryPanel: NSObject, NSWindowDelegate, NSSearchFieldDelegate, NST
     var onChangeShortcut: (Shortcut, GlobalHotKey.Purpose) -> String? = { _, _ in nil }
     /// Called with true while a new shortcut is being recorded, when the current ones must not work, and false after.
     var onPauseShortcuts: (Bool) -> Void = { _ in }
+    /// Opens the page that deletes SnapText completely.
+    var onDeleteApp: () -> Void = {}
     private let panel = KeyPanel(
         contentRect: NSRect(x: 0, y: 0, width: 400, height: 460), styleMask: [.borderless, .nonactivatingPanel],
         backing: .buffered, defer: true)
@@ -39,6 +41,10 @@ final class HistoryPanel: NSObject, NSWindowDelegate, NSSearchFieldDelegate, NST
         super.init()
         settings.onChangeShortcut = { [weak self] shortcut, purpose in self?.onChangeShortcut(shortcut, purpose) ?? nil }
         settings.onPauseShortcuts = { [weak self] paused in self?.onPauseShortcuts(paused) }
+        settings.onDeleteApp = { [weak self] in
+            self?.close()
+            self?.onDeleteApp()
+        }
         panel.level = .floating
         panel.isOpaque = false
         panel.backgroundColor = .clear

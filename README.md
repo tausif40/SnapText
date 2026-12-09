@@ -185,7 +185,8 @@ restart, shut down, or update SnapText**. Copies leave the history only when:
 - the limit you chose leaves no room for them, as explained below,
 - you delete one with a right-click,
 - you click **Clear History** in the settings, or
-- you [uninstall SnapText](README2.md#uninstall) and remove its data.
+- you click **Delete SnapText completely** in the settings, or [uninstall SnapText](README2.md#uninstall) and
+  remove its data.
 
 ### How much is kept
 
@@ -324,6 +325,7 @@ popup. Changes take effect at once: there is nothing to save.
 | Setting                    | What it does                                                                                  | Starts as |
 | -------------------------- | --------------------------------------------------------------------------------------------- | --------- |
 | **Open SnapText at login** | Starts SnapText in the menu bar whenever you log in, so captures and the history always work. | Off       |
+| **Delete SnapText completely** | The red **Delete…** button opens a page that lists everything that goes. **Delete Completely**, once confirmed, removes the app, your clipboard history, settings, caches and permissions, and quits. It can't be undone. |           |
 
 ### Changing a shortcut
 
@@ -412,8 +414,22 @@ No. 1,000 is the most, so that the history stays quick to open and search. 500 a
 
 <br>
 
-Open the settings and click **Clear History** twice. To remove SnapText and all its data, follow
-[Uninstall](README2.md#uninstall) in the main README.
+Open the settings and click **Clear History** twice. To remove SnapText and all its data, click **Delete…**
+next to **Delete SnapText completely** in the settings. A page lists everything that goes; click
+**Delete Completely** and confirm. SnapText removes the app, your copies, settings, caches and permissions, then
+quits. [Uninstall](README2.md#uninstall) in the main README also explains how to do it by hand.
+
+</details>
+
+<details>
+<summary><b>I moved SnapText to the Trash. Why do the shortcuts still work?</b></summary>
+
+<br>
+
+From this version on, they don't: moving SnapText to the Trash quits it at once. An older copy keeps running until
+you quit it from its menu bar icon (it has no Dock icon, and on a MacBook the menu bar icon can hide behind the
+camera notch) or restart the Mac. Its copies and settings stay on the Mac until you remove them; see
+[Uninstall](README2.md#uninstall).
 
 </details>
 

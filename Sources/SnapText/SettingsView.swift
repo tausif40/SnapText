@@ -10,6 +10,8 @@ final class SettingsView: NSView, NSTextFieldDelegate {
     var onChangeShortcut: (Shortcut, GlobalHotKey.Purpose) -> String? = { _, _ in nil }
     /// Called with true while a new shortcut is being recorded, when the current ones must not work, and false after.
     var onPauseShortcuts: (Bool) -> Void = { _ in }
+    /// Opens the page that deletes SnapText completely.
+    var onDeleteApp: () -> Void = {}
 
     private let history: ClipboardHistory
     /// The width of the groups, which wrapping notes need to know.
@@ -41,6 +43,7 @@ final class SettingsView: NSView, NSTextFieldDelegate {
     private let lineBreaksSwitch = SettingsView.switch()
     private let noticeSwitch = SettingsView.switch()
     private let launchSwitch = SettingsView.switch()
+    private let deleteNote = SettingsView.note()
     /// Whether the clear button has been clicked once and waits for the second click that confirms it.
     private var isConfirmingClear = false
 
@@ -214,6 +217,11 @@ final class SettingsView: NSView, NSTextFieldDelegate {
         Preferences.showCopiedNotice = noticeSwitch.state == .on
     }
 
+    @objc private func deleteAppClicked() {
+        stopRecording()
+        onDeleteApp()
+    }
+
     @objc private func launchChanged() {
         LaunchAtLogin.set(launchSwitch.state == .on)
         update()
@@ -302,6 +310,12 @@ final class SettingsView: NSView, NSTextFieldDelegate {
         for message in [historyShortcutMessage, limitWarning, captureShortcutMessage] {
             message.isHidden = true
         }
+        deleteNote.stringValue = """
+            Removes the app, your clipboard history, settings, caches and permissions from this Mac.
+            """
+        let deleteButton = FilledButton(
+            title: "Delete…", symbol: "trash.fill", color: .systemRed, height: 28,
+            target: self, action: #selector(deleteAppClicked))
         let limitValue = NSStackView(views: [limitField, limitStepper, limitUnit])
         limitValue.spacing = 4
 
@@ -334,7 +348,11 @@ final class SettingsView: NSView, NSTextFieldDelegate {
             // Shown only while pasting is not allowed.
             Groups.heading("Clipboard History"), permissionNote, historyGroup, privacy,
             Groups.heading("Capture Text (OCR)"), captureGroup,
-            Groups.heading("General"), Groups.box([row("Open SnapText at login", launchSwitch)]),
+            Groups.heading("General"),
+            Groups.box([
+                row("Open SnapText at login", launchSwitch),
+                row("Delete SnapText completely", deleteButton, notes: [deleteNote]),
+            ]),
         ])
         content.orientation = .vertical
         content.alignment = .leading

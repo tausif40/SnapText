@@ -45,7 +45,7 @@
 - ⌨️ **Your shortcuts.** <kbd>⌥ Option</kbd> + <kbd>X</kbd> and <kbd>⌥ Option</kbd> + <kbd>V</kbd> to start with;
   record any combinations you prefer.
 - 🪟 **Everything in one window.** Open SnapText to see its shortcuts, the permissions it has, and every setting.
-- 🪶 **Small.** One icon in the menu bar, an app under 1 MB, about 2,500 lines of Swift you can read in an evening.
+- 🪶 **Small.** One icon in the menu bar, an app under 1 MB, about 3,000 lines of Swift you can read in an evening.
 - 💸 **Free for personal and noncommercial use**, with its source open to read, under the
   [PolyForm Noncommercial License](#license).
 
@@ -70,6 +70,9 @@ For every feature explained end to end, with pictures, read the [full guide](REA
 - **New settings,** in three groups: Clipboard History, Capture Text (OCR) and General. The same settings are also
   behind the gear button in the history window.
 - **Both shortcuts can be changed** right in the settings: click one and press the new combination.
+- **Delete SnapText completely** from the settings. A page lists everything that goes, and one click, confirmed,
+  removes the app, the clipboard history, the settings, the caches and the permissions.
+- **Moving SnapText to the Trash quits it** straight away. Its shortcuts and clipboard history stop with it.
 
 ## Install
 
@@ -188,6 +191,7 @@ settings without leaving the list. The settings are in three groups.
 | Setting | What it does |
 | --- | --- |
 | **Open SnapText at login** | Starts SnapText, in the menu bar only, whenever you log in. |
+| **Delete SnapText completely** | The red **Delete…** button opens a page that lists everything SnapText keeps on your Mac. Its **Delete Completely** button asks once more, then removes all of it, deletes the app and quits. See [Uninstall](#uninstall). |
 
 A shortcut must include <kbd>⌘</kbd>, <kbd>⌃</kbd> or <kbd>⌥</kbd>, unless it is a function key, and the two
 shortcuts must differ.
@@ -329,9 +333,19 @@ column at a time avoids it.
 
 ## Uninstall
 
-1. Quit SnapText from its menu, and turn off **Launch at Login** first if you had it on.
-2. Move `/Applications/SnapText.app` to the Trash.
-3. To remove every trace, also run:
+**The easy way:** open the settings, click **Delete…** next to **Delete SnapText completely**, read the list of what
+goes, and click **Delete Completely**, then confirm. SnapText then:
+
+- turns off **Open SnapText at login**,
+- deletes your clipboard history, your settings and its caches,
+- takes itself off the Screen Recording and Accessibility lists,
+- deletes `SnapText.app` (or moves it to the Trash, if it can't be deleted), and quits.
+
+None of it can be brought back. Text on the clipboard at that moment stays there.
+
+**By hand:** moving `/Applications/SnapText.app` to the Trash quits SnapText at once, so its shortcuts and
+clipboard history stop working straight away, and turns off **Open SnapText at login**. Your copies and settings
+stay on the Mac. To remove every trace, also run:
 
    ```sh
    defaults delete com.tausif.SnapText
@@ -382,6 +396,8 @@ flowchart LR
 | `Sources/SnapText/MainWindow.swift` | The window that opens when you open SnapText, with its Home and Settings tabs |
 | `Sources/SnapText/SettingsView.swift` | Every setting, shown in the SnapText window and behind the history's gear button |
 | `Sources/SnapText/LaunchAtLogin.swift` | Opening SnapText at login |
+| `Sources/SnapText/Uninstaller.swift` | Quitting when the app is moved to the Trash, and deleting SnapText completely |
+| `Sources/SnapText/DeleteAppWindow.swift` | The page that lists what deleting removes, with the **Delete Completely** button |
 | `Sources/SnapText/Constants.swift` | The developer's details, and every link and web address the app opens |
 | `Sources/SnapText/HUD.swift` | The notice shown for copies, slow captures, missing text and errors |
 | `Sources/SnapText/Preferences.swift` | Settings that persist between launches |
@@ -443,7 +459,7 @@ Run these from the project folder.
 | Command | What it does | Where the result goes |
 | --- | --- | --- |
 | `./build.sh` | Builds the app without installing it | `build/SnapText.app` |
-| `./build.sh install` | Builds the app, replaces the copy in Applications and opens it | `/Applications/SnapText.app` |
+| `./build.sh install` | Builds the app, replaces the copy in Applications and opens it, then removes the build copy so Spotlight and Launchpad show only one SnapText | `/Applications/SnapText.app` |
 | `./build.sh test` | Runs all the tests | Results in Terminal |
 | `./build.sh package` | Builds for Apple silicon and Intel and zips it for sharing | `build/SnapText.zip` |
 | `./build.sh dmg` | The same as `package`, but as a disk image | `build/SnapText.dmg` |
@@ -453,7 +469,8 @@ Run these from the project folder.
 - **After `./build.sh install`** there is nothing to do: SnapText is already in your Applications folder and
   running, with its icon in the menu bar. Later, open it from Launchpad, Spotlight or Finder → Applications.
 - **After `./build.sh`** the app is inside the project folder. Run `open build` to show it in Finder, then drag
-  **SnapText.app** into **Applications** to install it.
+  **SnapText.app** into **Applications** to install it. Until you do, or run `./build.sh install`, Spotlight and
+  Launchpad list two SnapText apps: the one in Applications and the one in `build`.
 - **To install it on another Mac**, make a disk image or a zip, as the next section shows, and send that file.
 
 ### Making a DMG or ZIP to share

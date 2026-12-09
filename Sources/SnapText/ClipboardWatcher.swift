@@ -35,6 +35,11 @@ final class ClipboardWatcher {
         self.timer = timer
     }
 
+    func stop() {
+        timer?.invalidate()
+        timer = nil
+    }
+
     private func check() {
         let pasteboard = NSPasteboard.general
         guard pasteboard.changeCount != changeCount else { return }

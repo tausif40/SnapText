@@ -16,6 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         window.onHistory = { [weak self] in self?.showHistory() }
         window.settings.onChangeShortcut = { [weak self] shortcut, purpose in self?.change(purpose, to: shortcut) }
         window.settings.onPauseShortcuts = { [weak self] paused in self?.pauseShortcuts(paused) }
+        window.settings.onDeleteApp = { [weak self] in self?.deleteAppWindow.show() }
         return window
     }()
     private lazy var historyPanel: HistoryPanel = {
@@ -23,8 +24,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         panel.onChoose = { [weak self] text in self?.useFromHistory(text) }
         panel.onChangeShortcut = { [weak self] shortcut, purpose in self?.change(purpose, to: shortcut) }
         panel.onPauseShortcuts = { [weak self] paused in self?.pauseShortcuts(paused) }
+        panel.onDeleteApp = { [weak self] in self?.deleteAppWindow.show() }
         return panel
     }()
+    private lazy var deleteAppWindow: DeleteAppWindow = {
+        let window = DeleteAppWindow(history: history)
+        window.onDelete = { [weak self] in self?.deleteCompletely() }
+        return window
+    }()
+    private let trashWatcher = TrashWatcher()
 
     private let captureItem = NSMenuItem(title: "Capture Text", action: #selector(captureText), keyEquivalent: "")
     private let historyItem = NSMenuItem(
@@ -42,6 +50,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     // MARK: - Lifecycle
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // A copy opened from the Trash does nothing at all.
+        guard !trashWatcher.isTrashed else { return quitBecauseTrashed() }
+        trashWatcher.onTrashed = { [weak self] in self?.quitBecauseTrashed() }
+        trashWatcher.start()
+
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         item.button?.image = NSImage(systemSymbolName: "text.viewfinder", accessibilityDescription: "SnapText")
         item.button?.toolTip = "SnapText"
@@ -70,6 +83,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         ScreenCapture.cancelSelection()
+    }
+
+    // MARK: - Removing
+
+    /// Quits at once when the app is moved to the Trash or deleted, so none of its shortcuts or windows outlive it.
+    private func quitBecauseTrashed() {
+        Uninstaller.removeLoginItem(ifNothingAt: trashWatcher.originalPath)
+        NSApp.terminate(nil)
+    }
+
+    /// Removes SnapText and everything it keeps, after the user has confirmed it on the delete page, then quits.
+    private func deleteCompletely() {
+        // Nothing may record a copy, or notice the app going, while it is taken apart.
+        trashWatcher.stop()
+        clipboardWatcher.stop()
+        GlobalHotKey.unregister(.capture)
+        GlobalHotKey.unregister(.history)
+        if !Uninstaller.removeEverything() {
+            let alert = NSAlert()
+            alert.messageText = "SnapText’s data is deleted, but the app couldn’t be"
+            alert.informativeText = "Move SnapText to the Trash in Finder to finish. It quits now."
+            alert.addButton(withTitle: "Show in Finder")
+            NSApp.activate(ignoringOtherApps: true)
+            alert.runModal()
+            NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
+        }
+        NSApp.terminate(nil)
     }
 
     // MARK: - Capturing

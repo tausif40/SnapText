@@ -332,7 +332,7 @@ private final class PermissionStatus: NSStackView {
 }
 
 /// A window that closes on ⌘W. SnapText has no menu bar of its own to provide that.
-private final class CommandWWindow: NSWindow {
+final class CommandWWindow: NSWindow {
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         if event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command,
            event.charactersIgnoringModifiers == "w" {

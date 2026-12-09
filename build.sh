@@ -2,7 +2,7 @@
 # Builds SnapText.app into ./build.
 #
 #   ./build.sh            build the app
-#   ./build.sh install    build, copy to /Applications and open it
+#   ./build.sh install    build, copy to /Applications and open it (the copy in ./build is then removed)
 #   ./build.sh package    build for Apple silicon and Intel, and zip it for sharing
 #   ./build.sh dmg        build for Apple silicon and Intel, and put it in a disk image for sharing
 #   ./build.sh test       run the tests
@@ -14,6 +14,8 @@
 
 set -euo pipefail
 cd "$(dirname "$0")"
+
+LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 
 # Xcode refuses to run until its license is accepted; the standalone Command Line Tools have no such step.
 if ! xcrun --find swift >/dev/null 2>&1 && [ -d /Library/Developer/CommandLineTools ]; then
@@ -87,6 +89,10 @@ package | dmg)
         pkill -x SnapText || true
         rm -rf /Applications/SnapText.app
         ditto build/SnapText.app /Applications/SnapText.app
+        # Spotlight and Launchpad list every app bundle on the disk, so the build copy would show up as a second
+        # SnapText. Applications now has the only copy needed.
+        rm -rf build/SnapText.app
+        "$LSREGISTER" -u "$PWD/build/SnapText.app" 2>/dev/null || true
         open /Applications/SnapText.app
         echo "Installed and opened /Applications/SnapText.app"
     fi
