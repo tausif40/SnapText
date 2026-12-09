@@ -40,7 +40,7 @@ SnapText now remembers the text you copy in any app, not only what it reads off 
 are typing.
 
 - **Saved on your Mac,** so your copies are still there after a restart. [What is kept →](#4-what-is-kept-and-for-how-long)
-- **Up to 1,000 copies, or up to 100 days.** Keep the last 500 copies to start with, up to 1,000, or every copy
+- **Up to 10,000 copies, or up to 100 days.** Keep the last 1,000 copies to start with, up to 10,000, or every copy
   from the last 30 days, up to 100 days. [Settings →](#6-every-setting)
 - **Passwords stay out,** for your security, unless you choose to save them. [Passwords →](#passwords-and-private-copies)
 
@@ -48,7 +48,7 @@ are typing.
 
 ## 1. SnapText at a glance
 
-SnapText lives in your Mac's menu bar and does two things:
+SnapText runs quietly in the background and does two things:
 
 |     | Feature                | Shortcut                           | What it does                                                                       |
 | --- | ---------------------- | ---------------------------------- | ---------------------------------------------------------------------------------- |
@@ -76,8 +76,8 @@ your Mac shows but will not let you select, such as text in:
 
 ### How to capture text
 
-1. Press <kbd>⌥ Option</kbd> + <kbd>X</kbd>. You can also choose **Capture Text** from the SnapText icon in the
-   menu bar, or click **Capture** in the SnapText window. The pointer turns into a crosshair.
+1. Press <kbd>⌥ Option</kbd> + <kbd>X</kbd>. You can also click **Capture** in the SnapText window, or choose
+   **Capture Text** from the SnapText icon in the menu bar if you have it on. The pointer turns into a crosshair.
 2. Drag over the text you want.
    - Press <kbd>Space</kbd> to pick a whole window instead, then click it.
    - Press <kbd>Esc</kbd> to cancel.
@@ -135,8 +135,8 @@ You do not have to do anything: SnapText notices each copy by itself, while it i
 
 ### Opening the history
 
-Press <kbd>⌥ Option</kbd> + <kbd>V</kbd> from any app. You can also choose **Clipboard History** from the menu bar
-icon, or click **Open** in the SnapText window.
+Press <kbd>⌥ Option</kbd> + <kbd>V</kbd> from any app. You can also click **Open** in the SnapText window, or
+choose **Clipboard History** from the menu bar icon if you have it on.
 
 A small window shows your copies, newest first. Each row shows the start of the text and when you copied it,
 such as _Today at 9:41 AM_ or _Yesterday at 6:12 PM_. Hold the pointer over a row to read more of it.
@@ -174,7 +174,7 @@ Press <kbd>Esc</kbd>, press <kbd>⌥ Option</kbd> + <kbd>V</kbd> again, or click
 ## 4. What is kept, and for how long
 
 <p align="center">
-  <img src="docs/images/feature-storage.svg" alt="What is kept: text you copy and captures, with date and time. How much: the last 500 copies to start with, up to 1,000, or up to 100 days. Never kept: passwords, images, blank text, copies made while SnapText is closed" width="100%">
+  <img src="docs/images/feature-storage.svg" alt="What is kept: text you copy and captures, with date and time. How much: the last 1,000 copies to start with, up to 10,000, or up to 100 days. Never kept: passwords, images, blank text, copies made while SnapText is closed" width="100%">
 </p>
 
 ### It lasts
@@ -192,15 +192,16 @@ restart, shut down, or update SnapText**. Copies leave the history only when:
 
 | You choose           | What is kept                                                      | Range         | Starts at |
 | -------------------- | ----------------------------------------------------------------- | ------------- | --------- |
-| **Number of copies** | The most recent copies. When a new one arrives, the oldest goes.  | 1 to 1,000    | **500**   |
+| **Number of copies** | The most recent copies. When a new one arrives, the oldest goes.  | 1 to 10,000   | **1,000** |
 | **Number of days**   | The copies made in the last 30 days to start with, up to 100. Older ones are deleted. | 1 to 100 days | 30        |
 
-Whichever you choose, the history never holds more than **1,000 copies**. Typing a larger number shows a red
-note, _You can't save more than 1,000 copies_, and the limit stops at 1,000. In the same way, copies are kept
+Whichever you choose, the history never holds more than **10,000 copies**. The note under **Keep the last** says
+so: _Up to 10,000 copies. 1,000 to start with._ Typing a larger number shows a red note, _You can't save more than
+10,000 copies_, and the limit stops at 10,000. In the same way, copies are kept
 for **100 days at most**. Typing more days shows _You can't keep more than 100 days_, and the limit stops at 100.
 
 Lowering the limit deletes the copies beyond it straight away. A **Use the Default** button appears whenever the
-limit is not the default, to set it back to 500 copies or 30 days.
+limit is not the default, to set it back to 1,000 copies or 30 days.
 
 **Copying the same text again** does not add a second row. The copy moves to the top, with the new time.
 
@@ -212,8 +213,8 @@ limit is not the default, to set it back to 500 copies or 30 days.
   does not save its name either. Turn on **Save file and folder locations** to save where it is instead.
 - **Blank copies,** made only of spaces or empty lines.
 - **Very large copies,** over 1 MB of text, so that the history stays quick to save.
-- **Copies made while SnapText is not running.** SnapText can only notice a copy while it is open. Turn on
-  **Open SnapText at login** so it is always running.
+- **Copies made while SnapText is not running.** SnapText can only notice a copy while it is open. **Open
+  SnapText at login** is on to start with, so it is always running; leave it on.
 
 To stop saving new copies for a while, turn off **Save history**. What is already saved stays until you clear it.
 
@@ -260,22 +261,28 @@ SnapText never connects to the internet, so the history never leaves your Mac.
 ### The SnapText window
 
 Open SnapText from **Applications**, **Launchpad** or **Spotlight** to show its window. This works while it is
-already running, too. You can also choose **Open SnapText** from the menu bar icon.
+already running, too. This is the way in while the menu bar icon is off, as it is to start with. With the icon on,
+you can also choose **Open SnapText** from its menu.
 
 **Home** tab:
 
 - **Shortcuts:** both shortcuts, with a **Capture** and an **Open** button.
 - **Permissions:** whether Screen Recording and Accessibility are allowed. **Allowed** with a green tick means
   all is well. Otherwise **Allow…** opens the right page of System Settings.
+- **Troubleshooting:** **Restart** quits SnapText and opens it again, after asking. Use it if a shortcut, the
+  history or anything else stops responding. Your copies and settings are kept.
 - **Buy Me a Coffee:** the **Support** button opens the support page.
 - **Developer:** who made SnapText, with their email and website.
 
 **Settings** tab: [every setting](#6-every-setting).
 
-Close the window with the red button or <kbd>⌘ Command</kbd> + <kbd>W</kbd>. SnapText keeps running in the menu
-bar. When SnapText starts at login, it starts quietly in the menu bar without the window.
+Close the window with the red button or <kbd>⌘ Command</kbd> + <kbd>W</kbd>. SnapText keeps running in the
+background. When SnapText starts at login, it starts quietly without the window.
 
 ### The menu bar icon
+
+The icon is off to start with. Turn on **Show icon in menu bar** in the settings to have it. There is no Quit item;
+to quit, press <kbd>⌘ Command</kbd> + <kbd>Q</kbd> in the SnapText window. Its menu:
 
 | Menu item                    | What it does                                                                |
 | ---------------------------- | --------------------------------------------------------------------------- |
@@ -287,7 +294,7 @@ bar. When SnapText starts at login, it starts quietly in the menu bar without th
 | **Launch at Login**          | Turns **Open SnapText at login** on or off.                                 |
 | **Open SnapText**            | Opens the SnapText window.                                                  |
 | **Buy Me a Coffee**          | Opens the support page in your browser.                                     |
-| **Quit SnapText**            | Quits SnapText. Its shortcuts stop working, and copies are no longer saved. |
+| **Restart SnapText**         | Asks first, then quits SnapText and opens it again. Copies and settings are kept. |
 
 ### The history popup
 
@@ -308,7 +315,7 @@ popup. Changes take effect at once: there is nothing to save.
 | **Save passwords and private copies** | On: copies that password managers mark as private, such as passwords, are saved too, as plain text. Off for your security. See [Passwords and private copies](#passwords-and-private-copies). | Off                         |
 | **Save file and folder locations**    | On: copying a file or folder, such as in Finder, saves its location in the history, like `/Users/you/Documents/Report.pdf`, one line per item. Off: nothing is saved. The clipboard itself is left as it is either way. | Off                         |
 | **Limit by**                          | **Number of copies** or **Number of days**.                                                                                                                                                   | Number of copies            |
-| **Keep the last**                     | How many copies (up to 1,000), or how many days (up to 100).                                                                                                                                                            | 500 copies                  |
+| **Keep the last**                     | How many copies (up to 10,000), or how many days (up to 100). A note underneath shows the most and the default.                                                                                                                                                            | 1,000 copies                |
 | **Popup opacity**                     | How solid the history popup's background is, from 30% to 100%. Lower it to see what is behind, blurred like frosted glass.                                                                    | 100%                        |
 | **Clear History**                     | Shows how many copies are saved, and deletes them all. Click it twice to confirm.                                                                                                             |                             |
 
@@ -324,7 +331,8 @@ popup. Changes take effect at once: there is nothing to save.
 
 | Setting                    | What it does                                                                                  | Starts as |
 | -------------------------- | --------------------------------------------------------------------------------------------- | --------- |
-| **Open SnapText at login** | Starts SnapText in the menu bar whenever you log in, so captures and the history always work. | Off       |
+| **Open SnapText at login** | Starts SnapText quietly whenever you log in, so captures and the history always work. Turned on the first time SnapText opens; after that, your choice stays. | On        |
+| **Show icon in menu bar** | Shows the SnapText icon and its menu in the menu bar. Off: open SnapText from Spotlight or Launchpad to see its window. The shortcuts work either way. If the icon is on but missing, see [The menu bar icon doesn't appear](#the-menu-bar-icon-doesnt-appear). | Off       |
 | **Delete SnapText completely** | The red **Delete…** button opens a page that lists everything that goes. **Delete Completely**, once confirmed, removes the app, your clipboard history, settings, caches and permissions, and quits. It can't be undone. |           |
 
 ### Changing a shortcut
@@ -401,11 +409,23 @@ you delete them.
 </details>
 
 <details>
-<summary><b>Can SnapText keep more than 1,000 copies?</b></summary>
+<summary><b>Can SnapText keep more than 10,000 copies?</b></summary>
 
 <br>
 
-No. 1,000 is the most, so that the history stays quick to open and search. 500 are kept to start with.
+No. 10,000 is the most, so that the history stays quick to open and search. 1,000 are kept to start with.
+
+</details>
+
+<details>
+<summary><b>Does a bigger history make SnapText slower?</b></summary>
+
+<br>
+
+Barely. Measured on an Apple silicon Mac with 10,000 typical copies (a 4 MB history file): opening SnapText reads
+them in about 10 ms, each new copy is saved in about 20 ms, and searching takes about 15 ms per key press, so
+typing stays smooth. The history uses roughly 10 to 15 MB of memory at that size. Very long copies, such as whole
+documents, make the file and the search grow with them; lowering the limit keeps things lean.
 
 </details>
 
@@ -428,8 +448,20 @@ quits. [Uninstall](README2.md#uninstall) in the main README also explains how to
 
 From this version on, they don't: moving SnapText to the Trash quits it at once. An older copy keeps running until
 you quit it from its menu bar icon (it has no Dock icon, and on a MacBook the menu bar icon can hide behind the
-camera notch) or restart the Mac. Its copies and settings stay on the Mac until you remove them; see
+camera notch), with <kbd>⌘ Command</kbd> + <kbd>Q</kbd> in its window, or restart the Mac. Its copies and settings stay on the Mac until you remove them; see
 [Uninstall](README2.md#uninstall).
+
+</details>
+
+<details>
+<summary id="the-menu-bar-icon-doesnt-appear"><b>The menu bar icon doesn't appear.</b></summary>
+
+<br>
+
+macOS decides which apps may show icons in the menu bar. Open **System Settings → Menu Bar** (the **Open Menu Bar
+Settings** button under **Show icon in menu bar** goes straight there) and turn on **SnapText** under **Allow in
+the Menu Bar**. On a MacBook, a full menu bar also hides icons behind the camera: remove a few other icons, or
+hold <kbd>⌘ Command</kbd> and drag them out of the menu bar.
 
 </details>
 
@@ -438,8 +470,12 @@ camera notch) or restart the Mac. Its copies and settings stay on the Mac until 
 
 <br>
 
-Check that the SnapText icon is in the menu bar. If it is, another app may be using the same keys: choose
+Check that SnapText is running: open it from Spotlight or Launchpad, and its window appears. If it is, another
+app may be using the same keys: choose
 another shortcut in the settings. For captures, also check that **Screen Recording** shows **Allowed**.
+
+If it worked before and stopped, restart SnapText: **Restart** on the Home tab, or **Restart SnapText** in the
+menu bar icon's menu. That sets up the shortcuts and the clipboard history afresh, and keeps your copies and settings.
 
 </details>
 

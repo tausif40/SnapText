@@ -8,6 +8,8 @@ final class MainWindow: NSObject, NSWindowDelegate {
 
     var onCapture: () -> Void = {}
     var onHistory: () -> Void = {}
+    /// Asks whether to restart SnapText, and restarts it if the user agrees.
+    var onRestart: () -> Void = {}
 
     private let window = CommandWWindow(
         contentRect: NSRect(x: 0, y: 0, width: MainWindow.width, height: 600),
@@ -90,6 +92,10 @@ final class MainWindow: NSObject, NSWindowDelegate {
     @objc private func allowAccessibilityClicked() {
         Paster.requestPermission()
         NSWorkspace.shared.open(Constants.accessibilitySettings)
+    }
+
+    @objc private func restartClicked() {
+        onRestart()
     }
 
     @objc private func coffeeClicked() {
@@ -184,6 +190,13 @@ final class MainWindow: NSObject, NSWindowDelegate {
                 detail: "Needed to paste from the clipboard history.", trailing: [accessibilityStatus]),
         ])
 
+        let restart = Groups.box([
+            Self.row(
+                symbol: "arrow.clockwise", title: "Restart SnapText",
+                detail: "Use it if something stops responding.",
+                trailing: [button("Restart", action: #selector(restartClicked))]),
+        ])
+
         let support = Groups.box([
             Self.row(
                 symbol: "cup.and.saucer.fill", tint: .systemOrange, title: "Buy Me a Coffee",
@@ -192,8 +205,8 @@ final class MainWindow: NSObject, NSWindowDelegate {
         ])
 
         let content = NSStackView(views: [
-            header, Groups.heading("Shortcuts"), shortcuts, Groups.heading("Permissions"), permissions, support,
-            makeDeveloper(),
+            header, Groups.heading("Shortcuts"), shortcuts, Groups.heading("Permissions"), permissions,
+            Groups.heading("Troubleshooting"), restart, support, makeDeveloper(),
         ])
         content.orientation = .vertical
         content.alignment = .leading
@@ -201,6 +214,7 @@ final class MainWindow: NSObject, NSWindowDelegate {
         content.setCustomSpacing(20, after: header)
         content.setCustomSpacing(18, after: shortcuts)
         content.setCustomSpacing(18, after: permissions)
+        content.setCustomSpacing(18, after: restart)
         content.setCustomSpacing(18, after: support)
         let developer = content.arrangedSubviews.last!
 
@@ -331,13 +345,20 @@ private final class PermissionStatus: NSStackView {
     }
 }
 
-/// A window that closes on ⌘W. SnapText has no menu bar of its own to provide that.
+/// A window that closes on ⌘W, and quits SnapText on ⌘Q. SnapText has no menu bar of its own to provide those.
 final class CommandWWindow: NSWindow {
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        if event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command,
-           event.charactersIgnoringModifiers == "w" {
-            performClose(nil)
-            return true
+        if event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command {
+            switch event.charactersIgnoringModifiers {
+            case "w":
+                performClose(nil)
+                return true
+            case "q":
+                NSApp.terminate(nil)
+                return true
+            default:
+                break
+            }
         }
         return super.performKeyEquivalent(with: event)
     }

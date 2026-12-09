@@ -52,13 +52,26 @@ enum Preferences {
         set { defaults.set(newValue, forKey: "savesFileLocations") }
     }
 
+    /// Whether SnapText has turned on opening at login for the first time. After that the user's choice stands.
+    static var hasSetUpLaunchAtLogin: Bool {
+        get { defaults.bool(forKey: "hasSetUpLaunchAtLogin") }
+        set { defaults.set(newValue, forKey: "hasSetUpLaunchAtLogin") }
+    }
+
+    /// Whether SnapText shows its icon in the menu bar. Off unless the user turns it on: the shortcuts and the
+    /// SnapText window, opened from Spotlight or Launchpad, do everything the icon's menu does.
+    static var showsMenuBarIcon: Bool {
+        get { defaults.bool(forKey: "showsMenuBarIcon") }
+        set { defaults.set(newValue, forKey: "showsMenuBarIcon") }
+    }
+
     /// Whether the history is limited by the age of its copies rather than by their number.
     static var limitsHistoryByDays: Bool {
         get { defaults.bool(forKey: "limitsHistoryByDays") }
         set { defaults.set(newValue, forKey: "limitsHistoryByDays") }
     }
 
-    static let defaultHistoryCopies = 500
+    static let defaultHistoryCopies = 1000
     static let defaultHistoryDays = 30
     /// The most days of copies the history keeps.
     static let maxHistoryDays = 100

@@ -12,6 +12,8 @@ enum Constants {
     /// The Screen Recording list in System Settings.
     static let screenRecordingSettings =
         URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")!
+    /// System Settings → Menu Bar, whose "Allow in the Menu Bar" list decides which apps' icons macOS shows.
+    static let menuBarSettings = URL(string: "x-apple.systempreferences:com.apple.ControlCenter-Settings.extension")!
     /// The Accessibility list in System Settings.
     static let accessibilitySettings =
         URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!

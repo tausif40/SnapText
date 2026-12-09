@@ -7,6 +7,14 @@ enum LaunchAtLogin {
         SMAppService.mainApp.status == .enabled
     }
 
+    /// Turns it on the first time SnapText runs, so the shortcuts and the history keep working after the Mac
+    /// restarts. From then on the user's own choice stands. Quiet if macOS refuses, as for a development build.
+    static func turnOnFirstTime() {
+        guard !Preferences.hasSetUpLaunchAtLogin else { return }
+        Preferences.hasSetUpLaunchAtLogin = true
+        try? SMAppService.mainApp.register()
+    }
+
     /// Turns it on or off. Explains in an alert if macOS refuses.
     static func set(_ enabled: Bool) {
         do {

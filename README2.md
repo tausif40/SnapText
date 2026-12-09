@@ -38,14 +38,14 @@
 - 🔒 **Private.** Recognition runs on your Mac with Apple's Vision framework. No account, no analytics, no network.
 - 🌍 **Many languages, detected automatically.** 28 on macOS 27, including Hindi, Chinese, Japanese and Arabic.
 - 📊 **Tables stay tables.** Rows are copied with tabs between the cells, so they paste straight into a spreadsheet.
-- 📋 **Clipboard history.** <kbd>⌥ Option</kbd> + <kbd>V</kbd> shows what you copied recently, up to 1,000 copies,
+- 📋 **Clipboard history.** <kbd>⌥ Option</kbd> + <kbd>V</kbd> shows what you copied recently, up to 10,000 copies,
   with the date and time of each and a search box to find one again. Click one to paste it where you are typing.
 - 🔐 **Passwords stay out.** Copies that password managers mark as private are never saved, unless you turn
   that on in the settings.
 - ⌨️ **Your shortcuts.** <kbd>⌥ Option</kbd> + <kbd>X</kbd> and <kbd>⌥ Option</kbd> + <kbd>V</kbd> to start with;
   record any combinations you prefer.
 - 🪟 **Everything in one window.** Open SnapText to see its shortcuts, the permissions it has, and every setting.
-- 🪶 **Small.** One icon in the menu bar, an app under 1 MB, about 3,000 lines of Swift you can read in an evening.
+- 🪶 **Small.** Runs quietly in the background (with a menu bar icon if you want one), an app under 1 MB, about 3,000 lines of Swift you can read in an evening.
 - 💸 **Free for personal and noncommercial use**, with its source open to read, under the
   [PolyForm Noncommercial License](#license).
 
@@ -58,7 +58,7 @@ For every feature explained end to end, with pictures, read the [full guide](REA
   - **Search** as you type, and move through the list with <kbd>↑</kbd> and <kbd>↓</kbd>.
   - **Paste straight in.** Pick a copy, and it is pasted into the app you were in, where your cursor was.
   - **Copy button** on every row, which turns into a tick once the copy is on the clipboard.
-  - **Keep what you want:** the last 500 copies to start with, up to 1,000, or the copies from the last 30 days,
+  - **Keep what you want:** the last 1,000 copies to start with, up to 10,000, or the copies from the last 30 days,
     up to 100 days. It is saved on your Mac, so it survives a restart.
   - **Move the window** anywhere on screen by dragging an empty part of it. It opens there next time.
   - **Glass background.** A **Popup opacity** slider, from 30% to 100%, lets what is behind show through, blurred.
@@ -73,6 +73,9 @@ For every feature explained end to end, with pictures, read the [full guide](REA
 - **Delete SnapText completely** from the settings. A page lists everything that goes, and one click, confirmed,
   removes the app, the clipboard history, the settings, the caches and the permissions.
 - **Moving SnapText to the Trash quits it** straight away. Its shortcuts and clipboard history stop with it.
+- **Restart SnapText** on the Home tab and in the menu, for when something stops responding.
+- **Up to 10,000 copies,** with 1,000 to start with, and a quicker search.
+- **Opens at login to start with,** and the **menu bar icon is optional** (off to start with).
 
 ## Install
 
@@ -128,7 +131,7 @@ the tests, see [Building and testing](#building-and-testing).
 
 ## Using SnapText
 
-1. Press <kbd>⌥ Option</kbd> + <kbd>X</kbd>, or choose **Capture Text** from the SnapText icon in the menu bar.
+1. Press <kbd>⌥ Option</kbd> + <kbd>X</kbd>, or click **Capture** in the SnapText window.
    The pointer turns into a crosshair.
 2. Drag over the text. Press <kbd>Space</kbd> to pick a whole window instead, or <kbd>Esc</kbd> to cancel.
 3. Paste it anywhere with <kbd>⌘ Command</kbd> + <kbd>V</kbd>. A small notice confirms each copy, and also
@@ -138,7 +141,7 @@ the tests, see [Building and testing](#building-and-testing).
 
 SnapText remembers the text you copy in any app, not only the text it reads off the screen.
 
-1. Press <kbd>⌥ Option</kbd> + <kbd>V</kbd>, or choose **Clipboard History** from the menu bar. A small window
+1. Press <kbd>⌥ Option</kbd> + <kbd>V</kbd>, or click **Open** in the SnapText window. A small window
    lists your copies, newest first, each with the date and time it was copied.
 2. Type to search. <kbd>↑</kbd> and <kbd>↓</kbd> move through the list.
 3. Press <kbd>Return</kbd> or click a copy to use it. The copy is pasted straight into the app you were in
@@ -174,7 +177,7 @@ settings without leaving the list. The settings are in three groups.
 | **Save history** | Off: new copies are not saved. What is already saved stays until you clear it. |
 | **Save passwords and private copies** | On: copies that password managers mark as private, such as passwords, are saved too, as plain text. Off to start with, for your security. |
 | **Save file and folder locations** | On: copying a file or folder, such as in Finder, saves its location in the history, like `/Users/you/Documents/Report.pdf`, one line per item. Off to start with. |
-| **Limit by** | **Number of copies** keeps the most recent ones, 1 to 1,000, and 500 to start with. **Number of days** keeps those from the last 1 to 100 days, and 30 to start with. Either way, no more than 1,000 copies or 100 days are kept, and typing a larger number shows a red note. When the limit is not the default, a button sets it back to 500 copies or 30 days. |
+| **Limit by** | **Number of copies** keeps the most recent ones, 1 to 10,000, and 1,000 to start with. **Number of days** keeps those from the last 1 to 100 days, and 30 to start with. Either way, no more than 10,000 copies or 100 days are kept, and typing a larger number shows a red note. When the limit is not the default, a button sets it back to 1,000 copies or 30 days. |
 | **Popup opacity** | How solid the popup's background is, 30% to 100%. Lower it for a frosted glass look, with what is behind blurred. |
 | **Clear History** | Shows how many copies are saved, and deletes them all. Click it twice to confirm. |
 
@@ -190,7 +193,8 @@ settings without leaving the list. The settings are in three groups.
 
 | Setting | What it does |
 | --- | --- |
-| **Open SnapText at login** | Starts SnapText, in the menu bar only, whenever you log in. |
+| **Open SnapText at login** | Starts SnapText quietly, without its window, whenever you log in. On to start with: SnapText turns it on the first time it opens, and after that your choice stays. |
+| **Show icon in menu bar** | Shows the SnapText icon and [its menu](#the-menu) in the menu bar. Off to start with: open SnapText from Spotlight or Launchpad to see its window. The shortcuts work either way. While it is on, a note and an **Open Menu Bar Settings** button help when macOS hides the icon: turn on SnapText under **Allow in the Menu Bar** in System Settings → Menu Bar, or make room in a full menu bar. |
 | **Delete SnapText completely** | The red **Delete…** button opens a page that lists everything SnapText keeps on your Mac. Its **Delete Completely** button asks once more, then removes all of it, deletes the app and quits. See [Uninstall](#uninstall). |
 
 A shortcut must include <kbd>⌘</kbd>, <kbd>⌃</kbd> or <kbd>⌥</kbd>, unless it is a function key, and the two
@@ -199,13 +203,20 @@ shortcuts must differ.
 ### The SnapText window
 
 Opening SnapText from Applications, Launchpad or Spotlight shows its window, even while it is already running.
-Closing it leaves SnapText running in the menu bar. When SnapText starts at login, it starts in the menu bar only.
+Closing it leaves SnapText running in the background. When SnapText starts at login, it starts without the window.
 
 - **Home** lists both shortcuts with a button for each, and shows whether Screen Recording and Accessibility are
-  allowed, with a button to allow each one that is not. Below that are **Buy Me a Coffee** and who made SnapText.
+  allowed, with a button to allow each one that is not. Then **Restart SnapText**, which asks first and then quits
+  SnapText and opens it again, for when a shortcut or the history stops responding (copies and settings are kept).
+  <kbd>⌘</kbd> + <kbd>Q</kbd> in the window quits SnapText.
+  Below that are **Buy Me a Coffee** and who made SnapText.
 - **Settings** holds [every setting](#settings).
 
 ### The menu
+
+The SnapText icon in the menu bar is off to start with; turn on **Show icon in menu bar** in the
+[settings](#settings) to have it. The menu has no Quit item: to quit, press <kbd>⌘</kbd> + <kbd>Q</kbd> in the
+SnapText window. Its menu:
 
 | Menu item | What it does |
 | --- | --- |
@@ -217,7 +228,7 @@ Closing it leaves SnapText running in the menu bar. When SnapText starts at logi
 | **Open SnapText** | Opens the SnapText window. |
 | **Launch at Login** | The same as **Open SnapText at login** in the [settings](#settings). |
 | **Buy Me a Coffee** | Opens the [support page](https://byte-shelf-taupe.vercel.app/apps/snap-text) in your browser. |
-| **Quit SnapText** | Quits the app and frees its shortcuts. |
+| **Restart SnapText** | Asks first, then quits SnapText and opens it again. Copies and settings are kept. |
 
 ### Good to know
 
@@ -281,7 +292,7 @@ To keep the permission across rebuilds, see [Signing](#signing).
 
 <br>
 
-- Check that SnapText is running: its icon should be in the menu bar.
+- Check that SnapText is running: open it from Spotlight or Launchpad, and its window appears.
 - Another app may be using the same combination. Choose a different one under **Settings…**.
 - A combination that macOS itself uses, such as <kbd>⌘</kbd> + <kbd>Space</kbd> for Spotlight, keeps doing what
   macOS uses it for. Pick one that is free.
@@ -383,7 +394,7 @@ flowchart LR
 | Path | What it holds |
 | --- | --- |
 | `Sources/SnapText/main.swift` | Starts the app |
-| `Sources/SnapText/AppDelegate.swift` | The menu bar item, its menu, and the capture → recognize → copy flow |
+| `Sources/SnapText/AppDelegate.swift` | The optional menu bar item and its menu, restarting, and the capture → recognize → copy flow |
 | `Sources/SnapText/ScreenCapture.swift` | Region selection and the Screen Recording permission |
 | `Sources/SnapText/TextRecognizer.swift` | Text recognition with Vision |
 | `Sources/SnapText/TextLayout.swift` | Turns recognized fragments into lines, and tables into rows |
@@ -467,7 +478,7 @@ Run these from the project folder.
 ### Finding the app after a build
 
 - **After `./build.sh install`** there is nothing to do: SnapText is already in your Applications folder and
-  running, with its icon in the menu bar. Later, open it from Launchpad, Spotlight or Finder → Applications.
+  running, with its window open. Later, open it from Launchpad, Spotlight or Finder → Applications.
 - **After `./build.sh`** the app is inside the project folder. Run `open build` to show it in Finder, then drag
   **SnapText.app** into **Applications** to install it. Until you do, or run `./build.sh install`, Spotlight and
   Launchpad list two SnapText apps: the one in Applications and the one in `build`.

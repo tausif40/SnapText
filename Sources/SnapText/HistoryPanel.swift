@@ -12,6 +12,8 @@ final class HistoryPanel: NSObject, NSWindowDelegate, NSSearchFieldDelegate, NST
     var onPauseShortcuts: (Bool) -> Void = { _ in }
     /// Opens the page that deletes SnapText completely.
     var onDeleteApp: () -> Void = {}
+    /// Shows or hides the menu bar icon, once the setting has changed.
+    var onShowMenuBarIcon: (Bool) -> Void = { _ in }
     private let panel = KeyPanel(
         contentRect: NSRect(x: 0, y: 0, width: 400, height: 460), styleMask: [.borderless, .nonactivatingPanel],
         backing: .buffered, defer: true)
@@ -41,6 +43,7 @@ final class HistoryPanel: NSObject, NSWindowDelegate, NSSearchFieldDelegate, NST
         super.init()
         settings.onChangeShortcut = { [weak self] shortcut, purpose in self?.onChangeShortcut(shortcut, purpose) ?? nil }
         settings.onPauseShortcuts = { [weak self] paused in self?.onPauseShortcuts(paused) }
+        settings.onShowMenuBarIcon = { [weak self] shown in self?.onShowMenuBarIcon(shown) }
         settings.onDeleteApp = { [weak self] in
             self?.close()
             self?.onDeleteApp()

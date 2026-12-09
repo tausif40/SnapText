@@ -2,6 +2,8 @@ import AppKit
 
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem?
+    /// Made once: its items can be in only one menu, and the icon can be hidden and shown again.
+    private lazy var menu = makeMenu()
     private lazy var hud = HUD()
     /// True while a capture or one of its alerts is in progress, so the shortcut cannot start a second one.
     private var isBusy = false
@@ -14,9 +16,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let window = MainWindow(history: history)
         window.onCapture = { [weak self] in self?.captureText() }
         window.onHistory = { [weak self] in self?.showHistory() }
+        window.onRestart = { [weak self] in self?.restartAfterAsking() }
         window.settings.onChangeShortcut = { [weak self] shortcut, purpose in self?.change(purpose, to: shortcut) }
         window.settings.onPauseShortcuts = { [weak self] paused in self?.pauseShortcuts(paused) }
         window.settings.onDeleteApp = { [weak self] in self?.deleteAppWindow.show() }
+        window.settings.onShowMenuBarIcon = { [weak self] shown in self?.showMenuBarIcon(shown) }
         return window
     }()
     private lazy var historyPanel: HistoryPanel = {
@@ -25,6 +29,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         panel.onChangeShortcut = { [weak self] shortcut, purpose in self?.change(purpose, to: shortcut) }
         panel.onPauseShortcuts = { [weak self] paused in self?.pauseShortcuts(paused) }
         panel.onDeleteApp = { [weak self] in self?.deleteAppWindow.show() }
+        panel.onShowMenuBarIcon = { [weak self] shown in self?.showMenuBarIcon(shown) }
         return panel
     }()
     private lazy var deleteAppWindow: DeleteAppWindow = {
@@ -46,6 +51,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         title: "Launch at Login", action: #selector(toggleLaunchAtLogin), keyEquivalent: "")
     private let openItem = NSMenuItem(title: "Open SnapText", action: #selector(showMainWindow), keyEquivalent: "")
     private let coffeeItem = NSMenuItem(title: "Buy Me a Coffee", action: #selector(buyMeACoffee), keyEquivalent: "")
+    private let restartItem = NSMenuItem(
+        title: "Restart SnapText", action: #selector(restartAfterAsking), keyEquivalent: "")
 
     // MARK: - Lifecycle
 
@@ -55,12 +62,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         trashWatcher.onTrashed = { [weak self] in self?.quitBecauseTrashed() }
         trashWatcher.start()
 
-        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        item.button?.image = NSImage(systemSymbolName: "text.viewfinder", accessibilityDescription: "SnapText")
-        item.button?.toolTip = "SnapText"
-        item.menu = makeMenu()
-        statusItem = item
-
+        showMenuBarIcon(Preferences.showsMenuBarIcon)
+        LaunchAtLogin.turnOnFirstTime()
         listenForShortcuts()
         clipboardWatcher.start()
         TextRecognizer.warmUp()
@@ -83,6 +86,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         ScreenCapture.cancelSelection()
+    }
+
+    // MARK: - Menu bar icon
+
+    /// Adds the menu bar icon and its menu, or takes them away. Without them, opening SnapText from Spotlight or
+    /// Launchpad shows its window, which offers everything the menu does.
+    private func showMenuBarIcon(_ shown: Bool) {
+        if shown, statusItem == nil {
+            let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+            item.button?.image = NSImage(systemSymbolName: "text.viewfinder", accessibilityDescription: "SnapText")
+            item.button?.toolTip = "SnapText"
+            item.menu = menu
+            statusItem = item
+        } else if !shown, let item = statusItem {
+            NSStatusBar.system.removeStatusItem(item)
+            statusItem = nil
+        }
     }
 
     // MARK: - Removing
@@ -110,6 +130,59 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
         }
         NSApp.terminate(nil)
+    }
+
+    // MARK: - Restarting
+
+    /// Restarts SnapText once the user agrees. A fresh start registers the shortcuts again, restarts the clipboard
+    /// watcher and reloads the history, which brings back whatever had stopped responding.
+    @objc private func restartAfterAsking() {
+        guard !isBusy else { return }
+        let alert = NSAlert()
+        alert.messageText = "Restart SnapText?"
+        alert.informativeText = """
+            SnapText quits and opens again in a moment. Your clipboard history and settings are kept.
+            """
+        alert.addButton(withTitle: "Restart")
+        alert.addButton(withTitle: "Cancel").keyEquivalent = "\u{1b}"
+        NSApp.activate(ignoringOtherApps: true)
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        restart()
+    }
+
+    /// Starts a small helper that waits for this copy to quit and then opens SnapText again, then quits. The app
+    /// allows only one copy at a time (`LSMultipleInstancesProhibited`), so the new one can only open once this one
+    /// is gone. The helper runs in a session of its own, so macOS does not end it along with this copy.
+    private func restart() {
+        let app = Bundle.main.bundleURL
+        guard app.pathExtension == "app" else {
+            return showRestartFailure("Only the SnapText app can restart itself, not a development build.")
+        }
+        // The values go in as arguments, never into the script text.
+        let script = #"while /bin/kill -0 "$1" 2>/dev/null; do /bin/sleep 0.1; done; exec /usr/bin/open "$2""#
+        let arguments = [
+            "/bin/sh", "-c", script, "sh", String(ProcessInfo.processInfo.processIdentifier),
+            app.path(percentEncoded: false),
+        ]
+        var argv = arguments.map { strdup($0) } + [nil]
+        defer { argv.forEach { free($0) } }
+        var attributes: posix_spawnattr_t?
+        posix_spawnattr_init(&attributes)
+        defer { posix_spawnattr_destroy(&attributes) }
+        posix_spawnattr_setflags(&attributes, Int16(POSIX_SPAWN_SETSID))
+
+        var helper: pid_t = 0
+        let result = posix_spawn(&helper, "/bin/sh", nil, &attributes, &argv, environ)
+        guard result == 0 else { return showRestartFailure(String(cString: strerror(result))) }
+        NSApp.terminate(nil)
+    }
+
+    private func showRestartFailure(_ reason: String) {
+        let alert = NSAlert()
+        alert.messageText = "SnapText couldn’t restart"
+        alert.informativeText = "\(reason)\n\nPress ⌘Q in the SnapText window, then open SnapText again."
+        NSApp.activate(ignoringOtherApps: true)
+        alert.runModal()
     }
 
     // MARK: - Capturing
@@ -220,17 +293,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.delegate = self
         for item in [
             captureItem, historyItem, lineBreaksItem, copiedNoticeItem, settingsItem, launchAtLoginItem, openItem,
-            coffeeItem,
+            coffeeItem, restartItem,
         ] {
             item.target = self
         }
         for item in [
             captureItem, historyItem, .separator(), lineBreaksItem, copiedNoticeItem, settingsItem, launchAtLoginItem, .separator(),
-            openItem, coffeeItem, .separator(),
+            openItem, coffeeItem, .separator(), restartItem,
         ] {
             menu.addItem(item)
         }
-        menu.addItem(withTitle: "Quit SnapText", action: #selector(NSApplication.terminate), keyEquivalent: "q")
         return menu
     }
 

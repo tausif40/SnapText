@@ -12,6 +12,8 @@ final class SettingsView: NSView, NSTextFieldDelegate {
     var onPauseShortcuts: (Bool) -> Void = { _ in }
     /// Opens the page that deletes SnapText completely.
     var onDeleteApp: () -> Void = {}
+    /// Shows or hides the menu bar icon, once the setting has changed.
+    var onShowMenuBarIcon: (Bool) -> Void = { _ in }
 
     private let history: ClipboardHistory
     /// The width of the groups, which wrapping notes need to know.
@@ -32,6 +34,8 @@ final class SettingsView: NSView, NSTextFieldDelegate {
     private let limitField = NSTextField()
     private let limitStepper = NSStepper()
     private let limitUnit = NSTextField(labelWithString: "")
+    /// Says how far the limit goes, and where it starts.
+    private let limitNote = SettingsView.note()
     private let limitWarning = SettingsView.note()
     private let defaultLimitButton = NSButton()
     private let opacitySlider = NSSlider()
@@ -43,6 +47,10 @@ final class SettingsView: NSView, NSTextFieldDelegate {
     private let lineBreaksSwitch = SettingsView.switch()
     private let noticeSwitch = SettingsView.switch()
     private let launchSwitch = SettingsView.switch()
+    private let menuBarIconSwitch = SettingsView.switch()
+    private let menuBarIconNote = SettingsView.note()
+    /// Shown while the icon is on: where to look when macOS does not show it.
+    private let menuBarIconHelp = NSStackView()
     private let deleteNote = SettingsView.note()
     /// Whether the clear button has been clicked once and waits for the second click that confirms it.
     private var isConfirmingClear = false
@@ -100,7 +108,10 @@ final class SettingsView: NSView, NSTextFieldDelegate {
         limitStepper.integerValue = value
         limitUnit.stringValue = byDays ? (value == 1 ? "day" : "days") : (value == 1 ? "copy" : "copies")
         let defaultValue = byDays ? Preferences.defaultHistoryDays : Preferences.defaultHistoryCopies
-        defaultLimitButton.title = "Use the Default, \(defaultValue) \(byDays ? "Days" : "Copies")"
+        defaultLimitButton.title = "Use the Default, \(defaultValue.formatted()) \(byDays ? "Days" : "Copies")"
+        limitNote.stringValue = byDays
+            ? "Up to \(range.upperBound) days. \(defaultValue) to start with."
+            : "Up to \(range.upperBound.formatted()) copies. \(defaultValue.formatted()) to start with."
         defaultLimitButton.isHidden = value == defaultValue
 
         opacitySlider.doubleValue = Preferences.historyOpacity
@@ -121,6 +132,9 @@ final class SettingsView: NSView, NSTextFieldDelegate {
         lineBreaksSwitch.state = Preferences.keepLineBreaks ? .on : .off
         noticeSwitch.state = Preferences.showCopiedNotice ? .on : .off
         launchSwitch.state = LaunchAtLogin.isEnabled ? .on : .off
+        menuBarIconSwitch.state = Preferences.showsMenuBarIcon ? .on : .off
+        menuBarIconNote.isHidden = Preferences.showsMenuBarIcon
+        menuBarIconHelp.isHidden = !Preferences.showsMenuBarIcon
     }
 
     // MARK: - Changes
@@ -217,6 +231,16 @@ final class SettingsView: NSView, NSTextFieldDelegate {
         Preferences.showCopiedNotice = noticeSwitch.state == .on
     }
 
+    @objc private func menuBarIconChanged() {
+        Preferences.showsMenuBarIcon = menuBarIconSwitch.state == .on
+        onShowMenuBarIcon(Preferences.showsMenuBarIcon)
+        update()
+    }
+
+    @objc private func menuBarSettingsClicked() {
+        NSWorkspace.shared.open(Constants.menuBarSettings)
+    }
+
     @objc private func deleteAppClicked() {
         stopRecording()
         onDeleteApp()
@@ -251,7 +275,7 @@ final class SettingsView: NSView, NSTextFieldDelegate {
             (keepSwitch, #selector(keepChanged)),
             (privateSwitch, #selector(privateChanged)), (fileLocationsSwitch, #selector(fileLocationsChanged)),
             (lineBreaksSwitch, #selector(lineBreaksChanged)), (noticeSwitch, #selector(noticeChanged)),
-            (launchSwitch, #selector(launchChanged)),
+            (launchSwitch, #selector(launchChanged)), (menuBarIconSwitch, #selector(menuBarIconChanged)),
         ] {
             control.target = self
             control.action = action
@@ -310,6 +334,23 @@ final class SettingsView: NSView, NSTextFieldDelegate {
         for message in [historyShortcutMessage, limitWarning, captureShortcutMessage] {
             message.isHidden = true
         }
+        menuBarIconNote.stringValue = """
+            Off: open SnapText from Spotlight or Launchpad to see this window. The shortcuts work either way.
+            """
+        // macOS decides which icons it shows, so an icon SnapText adds can still be missing.
+        let menuBarIconHelpText = Self.note()
+        menuBarIconHelpText.stringValue = """
+            Don’t see it? Turn on SnapText under Allow in the Menu Bar in System Settings. On a MacBook, a full menu \
+            bar can also hide icons behind the camera.
+            """
+        menuBarIconHelpText.preferredMaxLayoutWidth = groupWidth - 24
+        menuBarIconHelp.setViews([
+            menuBarIconHelpText,
+            Self.smallButton("Open Menu Bar Settings", target: self, action: #selector(menuBarSettingsClicked)),
+        ], in: .leading)
+        menuBarIconHelp.orientation = .vertical
+        menuBarIconHelp.alignment = .leading
+        menuBarIconHelp.spacing = 6
         deleteNote.stringValue = """
             Removes the app, your clipboard history, settings, caches and permissions from this Mac.
             """
@@ -335,7 +376,7 @@ final class SettingsView: NSView, NSTextFieldDelegate {
             row("Save passwords and private copies", privateSwitch, notes: [privateWarning]),
             row("Save file and folder locations", fileLocationsSwitch, notes: [fileLocationsNote]),
             row("Limit by", limitKind),
-            row("Keep the last", limitValue, notes: [limitWarning, defaultLimitButton]),
+            row("Keep the last", limitValue, notes: [limitNote, limitWarning, defaultLimitButton]),
             row("Popup opacity", opacity),
             row(savedCount, clearButton),
         ])
@@ -351,6 +392,7 @@ final class SettingsView: NSView, NSTextFieldDelegate {
             Groups.heading("General"),
             Groups.box([
                 row("Open SnapText at login", launchSwitch),
+                row("Show icon in menu bar", menuBarIconSwitch, notes: [menuBarIconNote, menuBarIconHelp]),
                 row("Delete SnapText completely", deleteButton, notes: [deleteNote]),
             ]),
         ])

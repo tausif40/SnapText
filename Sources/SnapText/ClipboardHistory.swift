@@ -17,7 +17,7 @@ nonisolated enum HistoryLimit: Equatable, Sendable {
 /// The text the user has copied, most recent first. It is saved to disk after every change.
 final class ClipboardHistory {
     /// The most copies kept, whatever the limit.
-    static let capacity = 1000
+    static let capacity = 10_000
     /// Copies larger than this, in bytes, are not kept, so that saving the history stays quick.
     static let largestText = 1_000_000
 
@@ -35,6 +35,10 @@ final class ClipboardHistory {
     }
     /// Where the history is saved, or nil to keep it in memory only.
     private let file: URL?
+    /// Each copy's text with case and accents folded away, made the first time it is searched. Folding once and then
+    /// comparing bytes keeps typing in the search box quick with thousands of copies, where comparing with the
+    /// case- and accent-insensitive options took about a third of a second per key press.
+    private var searchKeys: [String: [UInt8]] = [:]
 
     init(file: URL?, limit: HistoryLimit, now: Date = .now) {
         self.file = file
@@ -43,6 +47,7 @@ final class ClipboardHistory {
             entries = (try? JSONDecoder().decode([ClipboardEntry].self, from: data)) ?? []
         }
         prune(now: now)
+        prepareSearch()
     }
 
     /// Puts a copy at the top. Text that is already in the history moves to the top rather than appearing twice.
@@ -67,9 +72,47 @@ final class ClipboardHistory {
 
     /// The entries whose text contains `query`, ignoring case and accents. An empty query matches them all.
     func entries(matching query: String) -> [ClipboardEntry] {
-        let query = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let query = Self.searchKey(query.trimmingCharacters(in: .whitespacesAndNewlines))
         guard !query.isEmpty else { return entries }
-        return entries.filter { $0.text.range(of: query, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
+        // Keys of deleted copies are dropped now and then rather than tracked one by one.
+        if searchKeys.count > 2 * entries.count + 100 { searchKeys = [:] }
+        return entries.filter { entry in
+            let key = searchKeys[entry.text] ?? {
+                let key = Self.searchKey(entry.text)
+                searchKeys[entry.text] = key
+                return key
+            }()
+            return Self.contains(key, query)
+        }
+    }
+
+    /// Whether `bytes` contains `part`, with the C library's search, which is many times quicker than a generic one.
+    private static func contains(_ bytes: [UInt8], _ part: [UInt8]) -> Bool {
+        bytes.withUnsafeBytes { whole in
+            part.withUnsafeBytes { part in
+                memmem(whole.baseAddress, whole.count, part.baseAddress, part.count) != nil
+            }
+        }
+    }
+
+    /// Makes the search keys of the saved copies in the background, so even the first search after launch is quick.
+    private func prepareSearch() {
+        let texts = entries.map(\.text)
+        guard !texts.isEmpty else { return }
+        Task {
+            let keys = await Self.searchKeys(for: texts)
+            searchKeys.merge(keys) { current, _ in current }
+        }
+    }
+
+    @concurrent private static func searchKeys(for texts: [String]) async -> [String: [UInt8]] {
+        Dictionary(texts.map { ($0, searchKey($0)) }) { first, _ in first }
+    }
+
+    /// `text` as bytes with case and accents folded away, in one canonical form, so that equal text gives equal bytes.
+    nonisolated private static func searchKey(_ text: String) -> [UInt8] {
+        Array(text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+            .precomposedStringWithCanonicalMapping.utf8)
     }
 
     /// Deletes the copies the limit no longer allows, such as those that have grown too old.
